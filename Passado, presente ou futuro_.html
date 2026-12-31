@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passado, presente ou futuro?</title>
+<meta name="claude:search" content="Jogo de português com 10 frases para classificar o tempo verbal como passado, presente ou futuro. Mostra o verbo, explica cada resposta e conta os acertos numa linha do tempo.">
+<style>
+:root{color-scheme:light;--bg:#eef3f8;--card:#fff;--ink:#17233b;--pa:#8a4b14;--pr:#0b6b50;--fu:#4b3fb5;--ok:#0b6b50;--no:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111a2b;--card:#1b263b;--ink:#eef2fa;--pa:#f0ad6e;--pr:#62d3ae;--fu:#b4aaff;--ok:#62d3ae;--no:#ff9a92}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111a2b;--card:#1b263b;--ink:#eef2fa;--pa:#f0ad6e;--pr:#62d3ae;--fu:#b4aaff;--ok:#62d3ae;--no:#ff9a92}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 system-ui,sans-serif}
+main{max-width:38rem;margin:0 auto;padding:1.5rem 1rem}
+h1{font-size:1.6rem;margin:0 0 1rem}
+#trilha{display:flex;gap:.3rem}
+#trilha i{flex:1;height:.5rem;border-radius:1rem;background:var(--ink);opacity:.15}
+#trilha i.ok{background:var(--ok);opacity:1}
+#trilha i.no{background:var(--no);opacity:1}
+#frase{background:var(--card);border-radius:1rem;padding:2rem 1.2rem;margin:1rem 0;font-size:1.5rem;min-height:4.5rem}
+mark{background:none;color:inherit;text-decoration:underline .2em;text-underline-offset:.25em}
+#opcoes{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+button{font:inherit;font-weight:700;padding:.9rem .3rem;border:.18rem solid currentColor;border-radius:.7rem;background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button.certa{opacity:1}
+button:focus-visible{outline:.2rem solid var(--ink);outline-offset:.2rem}
+#retorno{margin:1rem 0;min-height:3rem}
+#seguir{width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Passado, presente ou futuro?</h1>
+<div id="trilha" aria-hidden="true"></div>
+<p id="contador"></p>
+<div id="frase"></div>
+<div id="opcoes">
+<button style="color:var(--pa)">Passado</button>
+<button style="color:var(--pr)">Presente</button>
+<button style="color:var(--fu)">Futuro</button>
+</div>
+<p id="retorno" aria-live="polite"></p>
+<button id="seguir" hidden></button>
+</main>
+<script>
+const F=[
+["Ontem, eu {joguei} bola com meus amigos.",0,"“Joguei” indica uma ação já terminada."],
+["A menina {lê} um livro na biblioteca.",1,"“Lê” indica o que a menina está fazendo."],
+["Amanhã, nós {visitaremos} a vovó.",2,"“Visitaremos” indica algo que ainda vai acontecer."],
+["O cachorro {dorme} no sofá agora.",1,"“Dorme” e “agora” mostram o momento atual."],
+["Nós {fomos} ao cinema no sábado passado.",0,"“Fomos” indica que o passeio já aconteceu."],
+["Eu {vou estudar} para a prova na próxima semana.",2,"“Vou estudar” é uma forma comum de falar do futuro."],
+["Quando eu era pequeno, {brincava} na rua.",0,"“Brincava” indica um costume antigo."],
+["Os alunos {estão fazendo} a atividade neste momento.",1,"“Estão fazendo” indica uma ação em andamento."],
+["No ano que vem, Pedro {terá} dez anos.",2,"“Terá” se refere a um tempo que ainda virá."],
+["Os pedreiros {construíram} a escola no ano passado.",0,"“Construíram” indica que a obra já foi feita."]];
+const N=["Passado","Presente","Futuro"],$=id=>document.getElementById(id),B=[...$("opcoes").children];
+let ordem,i,pontos;
+function inicio(){
+  ordem=[...F];
+  for(let a=ordem.length-1;a>0;a--){const b=Math.random()*(a+1)|0;[ordem[a],ordem[b]]=[ordem[b],ordem[a]]}
+  i=pontos=0;$("trilha").innerHTML="<i></i>".repeat(10);$("opcoes").hidden=false;mostrar();
+}
+function mostrar(){
+  $("contador").textContent=`Frase ${i+1} de 10`;
+  $("frase").textContent=ordem[i][0].replace(/[{}]/g,"");
+  $("retorno").textContent="";$("seguir").hidden=true;
+  B.forEach(b=>{b.disabled=false;b.className=""});
+}
+B.forEach((b,n)=>b.onclick=()=>{
+  const [t,certo,exp]=ordem[i],ok=n===certo;
+  if(ok)pontos++;
+  $("trilha").children[i].className=ok?"ok":"no";
+  $("frase").innerHTML=t.replace("{","<mark>").replace("}","</mark>");
+  B.forEach(x=>x.disabled=true);B[certo].className="certa";
+  $("retorno").textContent=(ok?"✅ Correto! ":`❌ Não foi dessa vez. A resposta é ${N[certo].toLowerCase()}. `)+exp;
+  $("seguir").textContent=i<9?"Próxima frase":"Ver resultado";$("seguir").hidden=false;
+});
+$("seguir").onclick=()=>{
+  if(i>9)return inicio();
+  if(++i<10)return mostrar();
+  $("contador").textContent="Fim do jogo";$("opcoes").hidden=true;
+  $("frase").textContent=`Você acertou ${pontos} de 10.`;
+  $("retorno").textContent=pontos===10?"Parabéns, você acertou todas!":pontos>=7?"Muito bem! Falta pouco para acertar todas.":"Observe o verbo de cada frase e tente de novo.";
+  $("seguir").textContent="Jogar novamente";
+};
+inicio();
+</script>
+</body>
+</html>
